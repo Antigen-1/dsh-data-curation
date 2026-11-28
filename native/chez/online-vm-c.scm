@@ -74,6 +74,7 @@
          (error 'json-value "non-finite or non-real number")))
     ((string? v) (string-append "\"" (json-escape v) "\""))
     ((boolean? v) (json-bool v))
+    ((bytevector? v) (string-append "[" (json-join (bytevector->u8-list v)) "]"))
     ((vector? v) (string-append "[" (json-join (vector->list v)) "]"))
     ((eq? v 'dsh-null) "null")
     ((eq? v 'dsh-empty-object) "{}")
@@ -255,6 +256,13 @@
     ((string? value)
      (tlv-buffer-put! buffer 5)
      (tlv-put-string-body buffer value))
+    ((bytevector? value)
+     (tlv-buffer-put! buffer 8)
+     (tlv-put-u32 buffer (bytevector-length value))
+     (let loop ((index 0))
+       (when (< index (bytevector-length value))
+         (tlv-buffer-put! buffer (bytevector-u8-ref value index))
+         (loop (+ index 1)))))
     ((vector? value)
      (tlv-buffer-put! buffer 6)
      (tlv-put-u32 buffer (vector-length value))
@@ -323,6 +331,9 @@
          (bytevector-ieee-double-native-ref bytes 0)))
       ((= tag 5)
        (utf8->string (tlv-read-bytes port (tlv-read-u32 port))))
+      ((= tag 8)
+       (let ((length (tlv-read-u32 port)))
+         (tlv-read-bytes port length)))
       ((= tag 6)
        (let* ((count (tlv-read-u32 port))
               (items (make-vector count 0)))
@@ -402,6 +413,22 @@
        ((eval 'host-ffi-value (interaction-environment)) target args)))")
 
 (eval (read (open-input-string FFI-LIBRARY-SOURCE)) (interaction-environment))
+
+;; Restricted host shell tools. The bridge target is reserved and serviced by
+;; the built-in host executor; it is not a project FFI provider. Scheme can
+;; only choose a configured tool id and supply stdin bytes.
+(define SHELL-LIBRARY-SOURCE
+  "(library (dsh shell (6))
+     (export shell-run shell-tools)
+     (import (chezscheme))
+     (define (shell-run tool-id input)
+       ((eval 'host-ffi-value (interaction-environment))
+        \"dsh.shell\" (list tool-id input)))
+     (define (shell-tools)
+       ((eval 'host-ffi-value (interaction-environment))
+        \"dsh.shell-tools\" '())))")
+
+(eval (read (open-input-string SHELL-LIBRARY-SOURCE)) (interaction-environment))
 
 ;; Program-controlled dynamic rules. The library is the only sanctioned way for
 ;; project code to publish procedures; it cannot reach the host or arbitrary
@@ -553,7 +580,8 @@
                (project? (and (pair? name) (eq? (car name) 'dsh)
                               (not (equal? name '(dsh safe eval (6))))
                               (not (equal? name '(dsh ffi (6))))
-                              (not (equal? name '(dsh rules (6)))))))
+                              (not (equal? name '(dsh rules (6))))
+                              (not (equal? name '(dsh shell (6)))))))
           (if project?
               (let ((text (name-string name)))
                 (if (member text out)

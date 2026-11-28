@@ -26,6 +26,14 @@ test('TLV round-trips UTF-8 and empty frames', () => {
   assert.throws(() => decode(Buffer.alloc(4)), /E-TLV-/)
 })
 
+test('TLV round-trips bytevectors as buffers', () => {
+  const value = { bytes: Buffer.from([0, 1, 254, 255]), empty: Buffer.alloc(0) }
+  const decoded = decode(encode(value))
+  assert.ok(Buffer.isBuffer(decoded.bytes))
+  assert.deepEqual(decoded.bytes, value.bytes)
+  assert.deepEqual(decoded.empty, value.empty)
+})
+
 test('TLV rejects truncated and oversized frames', () => {
   const encoded = encode({ ok: true, value: 42 })
   assert.throws(() => decode(encoded.subarray(0, encoded.length - 1)), /E-TLV-FRAME/)

@@ -3,7 +3,7 @@
   "project": "pin-v2-ffi-fixture-a",
   "engine": {
     "contract": "chez-wasm-c-10.4.1-v1",
-    "engineArtifactHash": "sha256:781f7aa4215c1f649ec64b3282694d307f1557d7ddeb1a4f211ba27c4ee56ced"
+    "engineArtifactHash": "sha256:a5212a5f516e7c0b03b51e724d97a7405d1c1e0b27a8cb4c5c1ee66f5995b78e"
   },
   "modules": [
     {

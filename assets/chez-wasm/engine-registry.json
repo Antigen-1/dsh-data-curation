@@ -3,11 +3,11 @@
   "engines": {
     "chez-wasm-c-10.4.1-v1": {
       "assetsDir": "10.4.1-c",
-      "engineArtifactHash": "sha256:781f7aa4215c1f649ec64b3282694d307f1557d7ddeb1a4f211ba27c4ee56ced",
+      "engineArtifactHash": "sha256:a5212a5f516e7c0b03b51e724d97a7405d1c1e0b27a8cb4c5c1ee66f5995b78e",
       "closure": [
         {
           "path": "scheme-c.js",
-          "sha256": "12bf28005b9bff3da6a684b129b6e4a1cb8c10b3c9a130aec4f87a14d065ae59",
+          "sha256": "8455cff9a0f03ff81f91ce6ccaba2c614393cfbe84dc4361aaa4f79c4975503f",
           "size": 100027
         },
         {
@@ -17,8 +17,8 @@
         },
         {
           "path": "scheme-c.data",
-          "sha256": "4aac3b1486a26601a61f61d35f8ccdbd173c821734c9c144a3707dcbf0c4cf29",
-          "size": 3238110
+          "sha256": "d235aae29b825cd9e20501753f98a2dc6e9cebd50c8a85ecf64d6ed415589f8f",
+          "size": 3239396
         },
         {
           "path": "online-vm-abi.json",
@@ -27,7 +27,7 @@
         }
       ],
       "dataArchive": {
-        "remotePackageSize": 3238110,
+        "remotePackageSize": 3239396,
         "files": [
           {
             "filename": "/petite.boot",
@@ -46,21 +46,21 @@
           {
             "filename": "/online-vm-c.scm",
             "start": 3142946,
-            "end": 3201953,
-            "sha256": "6c5668a24c452c9dba1e49ade9bd012e54187dfc704f0a836dd3cbf589b7d0dd",
-            "size": 59007
+            "end": 3203163,
+            "sha256": "cac222fdd46887d9869c7274c744c9f58f39f443649ca95b8473019159dd6a41",
+            "size": 60217
           },
           {
             "filename": "/plugin-loader.scm",
-            "start": 3201953,
-            "end": 3221539,
-            "sha256": "6512668b6012edd27b3171863991fc3e92968c067ac2a33fdf69235d4813a459",
-            "size": 19586
+            "start": 3203163,
+            "end": 3222825,
+            "sha256": "fd2ac3e02b0d412471a4fbe801f87cf74b4874f541585ff9b57c897ac7d3f51f",
+            "size": 19662
           },
           {
             "filename": "/source-tree-reader.scm",
-            "start": 3221539,
-            "end": 3238110,
+            "start": 3222825,
+            "end": 3239396,
             "sha256": "bcdfe2c609ce0031f6c947043d28e56a37dff0772bd3e1ac7a1bfd5dd5b83b7f",
             "size": 16571
           }

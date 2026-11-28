@@ -7,6 +7,43 @@ MEMFS-only writes) shipped as part of `0.25.0`; `0.25.0` adds
 `sync: "on-close"` to write changes back to the host. `v0.25.0` is the
 annotated release tag; there is no separate `0.24.0` tag.
 
+## Project config (0.27+)
+
+A project can declare mounts once in the tracked
+`<projectRoot>/dsh-data-curation.config.json`:
+
+```json
+{
+  "version": 1,
+  "mounts": {
+    "allowAbsoluteHostPaths": false,
+    "entries": [
+      { "hostPath": "data/incoming", "guestPath": "/mnt/incoming", "mode": "r-x" }
+    ]
+  }
+}
+```
+
+The file is read once at `SchemeV2Runtime.open`, before a VM is allocated, and
+the resulting mounts, `configHash`, and `mountManifestHash` are frozen for that
+runtime's lifetime. If the file exists, a non-empty `options.mounts` raises
+`E-CONFIG-CONFLICT`; an empty array is accepted. Without the file, the 0.26
+`options.mounts` fallback still works and emits a deprecation event. Absolute
+`hostPath` values in config entries are rejected unless
+`allowAbsoluteHostPaths` is `true`; enabling it emits a config warning. Guest
+paths must be normalized under `/mnt`. Config and rule authors are trusted;
+this is not an OS sandbox.
+
+The runtime serializes `flushMounts`/`close` syncs with an in-process queue and
+uses an advisory lock under `os.tmpdir()/dsh-data-curation-mount-locks` for
+supported runtimes/tenants sharing a host root. A lock timeout is
+`E-MOUNT-LOCK`; locks held by a dead pid, or unparseable locks older than 120s,
+are reclaimed. A live holder is never reclaimed by age alone. The lock only
+orders cooperative writers; it does not defend against unrelated local
+processes. The same config file can declare fixed-argv host tools under
+`shell`; see [`SHELL-TOOLS.md`](./SHELL-TOOLS.md). Shell tools are off unless
+`shell.enabled` is `true`.
+
 ## Shape
 
 ```js

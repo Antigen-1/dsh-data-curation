@@ -4,6 +4,56 @@ All notable changes to `dsh-data-curation` are recorded here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/);
 versions follow [SemVer](https://semver.org/).
 
+## [0.28.0] — unreleased candidate
+
+### Added
+
+- Fixed-argv host shell tools, exposed to Scheme through `(dsh shell (6))`:
+  `shell-tools` lists configured ids and `shell-run` runs exactly one configured
+  tool with stdin bytes. Configuration lives in the project file (`shell`),
+  programs run with `shell: false`, fixed `args` and `cwd`, bounded
+  stdin/stdout/stderr, timeout, and an explicit environment allowlist. Raw
+  `(chezscheme)`/`system` is not exposed. Shell is off by default.
+- TLV tag 8 bytevector support for shell stdin/stdout across the C bridge.
+- `docs/SHELL-TOOLS.md` documents the config shape, return value, and the
+  security boundary (a capability reduction, not an OS sandbox).
+
+### Changed
+
+- `test/fixtures/scheme-v2/*.json` engine hashes bind to the 0.28.0 engine.
+
+### Verification
+
+- `test/scheme-v2-shell.test.js` 3/3, `test/scheme-v2-shell-executor.test.js`
+  3/3, `test/scheme-v2-project-config.test.js` 8/8,
+  `test/scheme-v2-tlv.test.js` plus executor/config 19/19.
+- Standard full suite 459 tests / 458 pass / 1 skip / 0 fail; selfcheck 147
+  release files pass.
+- 0.27 and 0.28 share one final 1h/5m soak after both pass review; not run
+  per-version.
+
+## [0.27.0] — unreleased candidate
+
+### Added
+
+- 项目级 `dsh-data-curation.config.json`：声明 mounts（hostPath/guestPath/
+  mode/sync、绝对 hostPath 显式 opt-in）与预留的 shell tools；配置在每次
+  `SchemeV2Runtime.open` 启动时读取一次并冻结，configHash/mountManifestHash
+  进入 metrics。配置存在时挂载不再接受 `options.mounts`（`E-CONFIG-CONFLICT`）。
+- 同 runtime 的 sync 用 `SerialQueue` 串行化；受支持的多 runtime/tenant
+  sync 用 `os.tmpdir()` 下的 advisory lock（pid/token；只回收死 pid 或
+  不可解析的旧锁，超时 `E-MOUNT-LOCK`）。锁失败保留上一次成功 sync 的
+  审计；锁覆盖本项目自己的 runtime/tenant，外部写者不在 0.27 威胁模型内。
+- `shell.enabled` 在 0.27 仍拒绝（`E-CONFIG-SHELL`）；受限 shell 工具留到
+  0.28，固定 executable/argv/stdin，不暴露原始 `(chezscheme)`。
+
+### Verification
+
+- `test/scheme-v2-project-config.test.js` 8/8、`test/scheme-v2-sync-lock.test.js`
+  4/4；相关 mount/host-path/progress 25/25。标准全量 452 tests / 451 pass /
+  1 skip / 0 fail；selfcheck 145 个发布文件通过。按计划等 0.27/0.28 都通过
+  审阅后再统一跑 1h/5m soak。
+
 ## [0.26.0] — 2026-11-24
 
 ### Added

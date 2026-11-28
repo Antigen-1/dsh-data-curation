@@ -121,6 +121,7 @@
     (dsh safe eval (6))
     (dsh ffi (6))
     (dsh rules (6))
+    (dsh shell (6))
     (rnrs (6))))
 
 (define (standard-library? name)
@@ -257,7 +258,8 @@
                    (eq? (car base) 'dsh)
                    (not (equal? base '(dsh safe eval (6))))
                    (not (equal? base '(dsh ffi (6))))
-                   (not (equal? base '(dsh rules (6)))))
+                   (not (equal? base '(dsh rules (6))))
+                   (not (equal? base '(dsh shell (6)))))
               (cons (name-string base) (walk (cdr xs)))
               (walk (cdr xs))))))
   (let ((unique

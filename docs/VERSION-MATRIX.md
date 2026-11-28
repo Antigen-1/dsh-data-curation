@@ -9,8 +9,9 @@ contract and do not move together.
 | Contract | `4` | `lib/contract.js` `CONTRACT_VERSION` | table field/normalization/evidence contract |
 | State DB schema | `6` | `lib/db.js` `STATE_SCHEMA_VERSION` | `.curation/project.sqlite` migrations |
 | Scheme runtime | `v2` | `dsh-pin/v2` | explicit opt-in `SchemeV2Runtime` pin |
-| Package | `0.25.0` | `package.json` | npm/tarball version, independent of the four contracts |
-| MEMFS mounts | `0.24.0` read/rwx, `0.25.0` sync | `mount-lib.js` / runtime options | optional directory capability, not a pin axis |
+| Package | `0.28.0` | `package.json` | npm/tarball version, independent of the four contracts |
+| MEMFS mounts | `0.24.0` read/rwx, `0.25.0` sync, `0.27.0` project config | `mount-lib.js` / `project-config.js` | optional directory capability, not a pin axis |
+| Shell tools | `0.28.0` | `shell-executor.js` / project config | fixed-argv host tools exposed through `(dsh shell (6))`; off by default |
 
 A “v1” pin-rule DSL is the optional `pin.rules` block in v5, not an older pin
 schema. A `dsh-pin/v2` pin is a separate opt-in format and is never migrated

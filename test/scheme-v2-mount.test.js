@@ -539,12 +539,12 @@ test('flushMounts timeout preserves a partial audit snapshot and fails closed', 
   const pin = await makePin()
   const runtime = await SchemeV2Runtime.open(pin, {
     projectRoot: root,
-    syncTimeoutMs: 0,
+    syncTimeoutMs: 1,
     mounts: [{ hostPath: 'input', guestPath: '/mnt/input', mode: 'rwx', sync: 'on-close' }],
   })
   try {
     assert.equal(await runtime.call('mount.large'), true)
-    await assert.rejects(runtime.flushMounts(0), (error) => error.code === 'E-MOUNT-SYNC-TIMEOUT')
+    await assert.rejects(runtime.flushMounts(1), (error) => error.code === 'E-MOUNT-SYNC-TIMEOUT')
     assert.equal(runtime.closed, true)
     assert.equal(runtime.syncResult, null)
     assert.equal(runtime.syncPartial.complete, false)

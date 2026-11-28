@@ -25,12 +25,17 @@ versions follow [SemVer](https://semver.org/).
 ### Verification
 
 - `test/scheme-v2-shell.test.js` 5/5, `test/scheme-v2-shell-executor.test.js`
-  4/4, `test/scheme-v2-project-config.test.js` 8/8,
+  4/4, `test/scheme-v2-project-config.test.js` 9/9,
   `test/scheme-v2-sync-lock.test.js` 4/4.
 - Standard full suite 463 tests / 462 pass / 1 skip / 0 fail; selfcheck 148
   release files pass.
-- 0.27 and 0.28 share one final 1h soak after both pass review; a 5-minute
-  run is smoke only and cannot replace the 1-hour evidence.
+- Shared 0.27+0.28 1h soak (`experiments/scheme-v2-028-unified-1h-2026-11-28*`):
+  59 samples, 2,228,068 calls, 89,123 mount calls, 178 flushes, 0 errors,
+  0 restarts; analyzer PASS. 5-minute 4 MiB large-file smoke
+  (`experiments/scheme-v2-028-unified-large-5m-2026-11-29*`): 29 samples,
+  191,337 calls, 192 mount calls, 0 errors, 8,388,608-byte host output;
+  short analyzer PASS. The 5-minute run is smoke only and cannot replace the
+  1-hour evidence.
 
 ## [0.27.0] — never shipped; folded into 0.28.0
 

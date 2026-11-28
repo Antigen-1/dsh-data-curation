@@ -1,12 +1,12 @@
 # Scheme v2 project config, sync locks, and shell tools — 0.28.0
 
 Status: release candidate, not tagged. Candidate code: `1c1bd93 feat: ship
-project config, sync locks, and fixed shell tools (0.28.0)`. Independent
-code/docs/security reviews returned REQUEST CHANGES; the blocking findings were
-fixed and re-tested on the working tree. A limited fix verifier returned
-APPROVE after those fixes; the remaining non-blocking note (the omitted
-`maxOutputBytes` default) was also fixed. The shared 0.27+0.28 1-hour soak is
-still pending.
+project config, sync locks, and fixed shell tools (0.28.0)`; review fixes:
+`0caa7f6 fix: close 0.28 shell review findings`. Independent code/docs/security
+reviews returned REQUEST CHANGES; the blocking findings were fixed and re-tested
+on the working tree. A limited fix verifier returned APPROVE after those fixes;
+the remaining non-blocking note (the omitted `maxOutputBytes` default) was also
+fixed. The shared 0.27+0.28 1-hour soak and 5-minute smoke PASS on `0caa7f6`.
 
 ## Scope
 
@@ -84,12 +84,18 @@ the host user's permissions.
 
 - `test/scheme-v2-shell.test.js`: 5/5.
 - `test/scheme-v2-shell-executor.test.js`: 4/4.
-- `test/scheme-v2-project-config.test.js`: 8/8.
+- `test/scheme-v2-project-config.test.js`: 9/9.
 - `test/scheme-v2-sync-lock.test.js`: 4/4.
 - Standard full suite: 463 tests, 462 pass, 1 skip, 0 fail.
 - `node scripts/selfcheck.mjs`: OK, 148 files.
-- The shared 0.27+0.28 1-hour soak and the 5-minute smoke have not run on this
-  tree; they must pass before a tag.
+- Shared 0.27+0.28 1-hour soak (`experiments/scheme-v2-028-unified-1h-2026-11-28*`):
+  59 samples, 2,228,068 calls, 89,123 mount calls, 178 flushes, 0 errors,
+  0 restarts; analyzer PASS (mount liveBytes delta +5,856 bytes, slope upper
+  0.398 KiB/min; all five runtimes PASS).
+- 5-minute 4 MiB large-file smoke
+  (`experiments/scheme-v2-028-unified-large-5m-2026-11-29*`): 29 samples,
+  191,337 calls, 192 mount calls, 0 errors; 8,388,608-byte host output;
+  short analyzer PASS.
 
 ## Residual limits
 

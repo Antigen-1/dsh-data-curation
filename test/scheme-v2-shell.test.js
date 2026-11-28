@@ -101,6 +101,82 @@ test('supervised runtime executes a configured shell tool', async () => {
   }
 })
 
+test('large shell output is truncated without killing the runtime', async () => {
+  const root = await mkdtemp(join(tmpdir(), 'dsh-shell-large-'))
+  const work = join(root, 'work')
+  await mkdir(work)
+  try {
+    await writeFile(join(root, 'dsh-data-curation.config.json'), JSON.stringify({
+      version: 1,
+      mounts: { entries: [{ hostPath: 'work', guestPath: '/mnt/work', mode: 'rwx' }] },
+      shell: {
+        enabled: true,
+        tools: [{
+          id: 'large',
+          executable: process.execPath,
+          args: ['-e', "process.stdout.write('x'.repeat(60000))"],
+          cwd: '/mnt/work',
+          timeoutMs: 5000,
+          maxOutputBytes: 48 * 1024,
+          env: {},
+        }],
+      },
+    }))
+    const pin = await buildSchemeV2Pin({
+      project: 'shell-large-test',
+      rules: [{ id: 'shell.run', version: [1, 0, 0], source: shellRule.replace('"echo"', '"large"') }],
+    })
+    const runtime = await SchemeV2Runtime.open(pin, { projectRoot: root })
+    try {
+      const result = await runtime.call('shell.run')
+      assert.equal(result.truncated, true)
+      assert.ok(Buffer.from(result.stdout).length <= 48 * 1024)
+      assert.equal((await runtime.call('shell.run')).truncated, true)
+    } finally {
+      await runtime.close()
+    }
+  } finally {
+    await rm(root, { recursive: true, force: true })
+  }
+})
+
+test('closing the runtime terminates a running shell tool', async () => {
+  const root = await mkdtemp(join(tmpdir(), 'dsh-shell-close-'))
+  const work = join(root, 'work')
+  await mkdir(work)
+  try {
+    await writeFile(join(root, 'dsh-data-curation.config.json'), JSON.stringify({
+      version: 1,
+      mounts: { entries: [{ hostPath: 'work', guestPath: '/mnt/work', mode: 'rwx' }] },
+      shell: {
+        enabled: true,
+        tools: [{
+          id: 'slow',
+          executable: process.execPath,
+          args: ['-e', 'setTimeout(() => {}, 30000)'],
+          cwd: '/mnt/work',
+          timeoutMs: 60000,
+          maxOutputBytes: 4096,
+          env: {},
+        }],
+      },
+    }))
+    const pin = await buildSchemeV2Pin({
+      project: 'shell-close-test',
+      rules: [{ id: 'shell.run', version: [1, 0, 0], source: shellRule.replace('"echo"', '"slow"') }],
+    })
+    const runtime = await SchemeV2Runtime.open(pin, { projectRoot: root })
+    const call = runtime.call('shell.run').catch(() => null)
+    await new Promise((resolve) => setTimeout(resolve, 500))
+    const started = Date.now()
+    await runtime.close()
+    await call
+    assert.ok(Date.now() - started < 5000)
+  } finally {
+    await rm(root, { recursive: true, force: true })
+  }
+})
+
 test('scheme shell library lists only configured tool ids', async () => {
   const root = await mkdtemp(join(tmpdir(), 'dsh-shell-tools-'))
   const work = join(root, 'work')

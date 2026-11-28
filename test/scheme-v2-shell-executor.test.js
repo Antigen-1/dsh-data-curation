@@ -65,6 +65,40 @@ test('shell executor enforces timeout and output limits', async () => {
   }
 })
 
+test('shell executor reports spawn failure and aborts a running tool', async () => {
+  const { root, mounts } = fixture()
+  try {
+    await assert.rejects(
+      runShellTool({
+        executable: join(root, 'missing-tool'),
+        args: [],
+        cwd: root,
+        timeoutMs: 1000,
+        maxOutputBytes: 1024,
+        env: {},
+      }),
+      (error) => error.code === 'E-SHELL-SPAWN',
+    )
+
+    const tools = prepareShellTools(root, [{
+      id: 'slow',
+      executable: process.execPath,
+      args: ['-e', 'setTimeout(() => {}, 5000)'],
+      cwd: '/mnt/work',
+      timeoutMs: 5000,
+      maxOutputBytes: 1024,
+      env: {},
+    }], mounts)
+    const controller = new AbortController()
+    const running = runShellTool(tools.get('slow'), Buffer.alloc(0), { signal: controller.signal })
+    setTimeout(() => controller.abort(), 50)
+    const result = await running
+    assert.equal(result.timedOut, true)
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+})
+
 test('shell executor rejects an unconfigured tool id', async () => {
   const { root, mounts } = fixture()
   try {

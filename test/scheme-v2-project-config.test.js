@@ -119,6 +119,21 @@ test('project config accepts fixed shell tools in 0.28', () => {
   assert.deepEqual(parsed.shell.tools[0].args, ['-e', 'process.stdin.pipe(process.stdout)'])
 })
 
+test('project config defaults shell output to the transport-safe cap', () => {
+  const parsed = parseProjectConfig(config({
+    shell: {
+      enabled: true,
+      tools: [{
+        id: 'echo',
+        executable: 'node',
+        args: ['-e', 'process.stdin.pipe(process.stdout)'],
+        cwd: '/mnt/data',
+      }],
+    },
+  }))
+  assert.equal(parsed.shell.tools[0].maxOutputBytes, 48 * 1024)
+})
+
 test('loadProjectConfig returns null for a missing file and reads once', () => {
   const root = tempProject()
   try {

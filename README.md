@@ -135,7 +135,8 @@ const runtime = await SchemeV2Runtime.open(pin, {
   timeoutMs: 5000,
   // 只有 pin 声明了 FFI 时才需要；key 是 target 命名空间。
   ffiModules: { math: new URL('./ffi/math.mjs', import.meta.url) },
-  // 显式目录挂载；默认 r-x，sync 只在 0.25.0 起可用。
+  // 仅在没有项目配置文件时使用；有 config 时传非空 mounts 会 E-CONFIG-CONFLICT。
+  // 默认 r-x；sync 只在显式配置时可用。
   mounts: [{ hostPath: 'data/incoming', guestPath: '/mnt/incoming', mode: 'rwx', sync: 'on-close' }],
 })
 try {

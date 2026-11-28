@@ -21,7 +21,7 @@ Shell tools live in the project file described in
         "args": ["--quiet"],
         "cwd": "/mnt/input",
         "timeoutMs": 5000,
-        "maxOutputBytes": 65536,
+        "maxOutputBytes": 49152,
         "env": { "LANG": "C" }
       }
     ]
@@ -34,12 +34,15 @@ Shell tools live in the project file described in
   exist when the runtime opens.
 - `args` is fixed. The rule cannot add or replace arguments.
 - `cwd` must be a guest path under an executable mount (`mode` includes `x`).
-- `timeoutMs` is 1–60000; `maxOutputBytes` is 1–8 MiB.
+- `timeoutMs` is 1–60000; `maxOutputBytes` is 1–48 KiB. The 48 KiB ceiling is
+  the FFI transport limit, not an OS limit; the executor truncates and sets
+  `truncated` before replying.
 - `env` is an explicit allowlist. The executor starts from `SystemRoot`
   (needed by Windows), then adds this map; it does not inherit the full host
   environment.
-- `shell.enabled` defaults to `false`. With `false`, `shell-tools` returns an
-  empty list and `shell-run` fails with `E-SHELL-TOOL`.
+- `shell.enabled` defaults to `false`. With `false`, the guest shell library
+  has no bridge and calls surface as the generic `E-RULE-ERROR`; the host does
+  not start any tool. This is an honest limitation of the current protocol.
 
 The configuration is read once per `SchemeV2Runtime.open`. Editing the file
 after open does not affect the running VM; reopen to pick it up.
@@ -58,16 +61,18 @@ runtime exposes it as an object) with:
 
 | Key | Value |
 | --- | --- |
-| `exitCode` | integer; `null` if killed before exit |
+| `exitCode` | integer; `-1` if killed before exit |
 | `stdout` | bytevector |
 | `stderr` | bytevector |
 | `timedOut` | boolean |
 | `truncated` | boolean |
 
 The host runs the program with `spawn(executable, args, { shell: false })`,
-writes the supplied bytes to stdin, and closes stdin. `stdout` and `stderr`
-are each capped by `maxOutputBytes`; exceeding the cap kills the process tree
-and sets `truncated`. Timeout also kills the process tree and sets `timedOut`.
+writes the supplied bytes to stdin, and closes stdin. The combined
+`stdout`+`stderr` budget is `maxOutputBytes` (up to 48 KiB); exceeding it kills
+the process tree and sets `truncated`. Timeout also kills the process tree and
+sets `timedOut`. The runtime call timeout is 5 s by default; configure tool
+timeouts accordingly, because a longer tool is stopped when the call ends.
 
 ## Security boundary
 
@@ -80,7 +85,9 @@ This is a capability reduction, not an OS sandbox:
   navigate elsewhere using absolute paths.
 - Rules, configuration, and configured programs are trusted project inputs.
   A malicious rule author plus a broad tool entry is equivalent to granting
-  that author the tool's host access.
+  that author the tool's host access. Shell access is project-wide: the pin's
+  per-rule `ffi` declarations do not gate it; the host project configuration
+  does.
 - There is no interactive PTY, no shell expansion, no command substitution,
   and no arbitrary argv.
 - Use OS-level containment (container, VM, restricted account) when executing
@@ -90,7 +97,9 @@ This is a capability reduction, not an OS sandbox:
 
 | Code | Meaning |
 | --- | --- |
-| `E-SHELL-TOOL` | unknown id, shell disabled, or no tools configured |
-| `E-CONFIG-SHELL` | duplicate id or bad shell schema |
+| `E-SHELL-TOOL` | unknown id (host-side; may surface as `E-RULE-ERROR`) |
+| `E-CONFIG-SCHEMA` | wrong JSON field type or out-of-range integer |
+| `E-CONFIG-LIMIT` | more than 32 tools |
+| `E-CONFIG-SHELL` | duplicate id or invalid tool/env field |
 | `E-SHELL-CONFIG` | invalid executable, cwd, or configured limit |
-| `E-SHELL-SPAWN` | the host could not start the program |
+| `E-SHELL-SPAWN` | the host could not start the program (host frame error; a rule call may surface as `E-RULE-ERROR`) |

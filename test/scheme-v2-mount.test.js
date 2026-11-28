@@ -544,6 +544,19 @@ test('flushMounts timeout preserves a partial audit snapshot and fails closed', 
   })
   try {
     assert.equal(await runtime.call('mount.large'), true)
+    // A real 4 MiB sync can finish before a 1 ms timer on a warm cache. Delay
+    // the worker request so the client-side timeout branch is deterministic.
+    const worker = runtime.vm.worker
+    const post = worker.postMessage.bind(worker)
+    worker.postMessage = (message) => {
+      if (message && message.type === 'sync-mounts') {
+        setTimeout(() => {
+          try { post(message) } catch {}
+        }, 50)
+        return
+      }
+      post(message)
+    }
     await assert.rejects(runtime.flushMounts(1), (error) => error.code === 'E-MOUNT-SYNC-TIMEOUT')
     assert.equal(runtime.closed, true)
     assert.equal(runtime.syncResult, null)

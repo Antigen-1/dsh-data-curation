@@ -7,7 +7,7 @@ MEMFS-only writes) shipped as part of `0.25.0`; `0.25.0` adds
 `sync: "on-close"` to write changes back to the host. `v0.25.0` is the
 annotated release tag; there is no separate `0.24.0` tag.
 
-## Project config (0.27+)
+## Project config (0.28+)
 
 A project can declare mounts once in the tracked
 `<projectRoot>/dsh-data-curation.config.json`:

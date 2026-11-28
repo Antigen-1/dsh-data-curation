@@ -1,6 +1,6 @@
 # Scheme v2 project config, sync locks, and shell tools — 0.28.0
 
-Status: release candidate, not tagged. Candidate code: `1c1bd93 feat: ship
+Status: released as annotated tag `v0.28.0`. Release code: `1c1bd93 feat: ship
 project config, sync locks, and fixed shell tools (0.28.0)`; review fixes:
 `0caa7f6 fix: close 0.28 shell review findings`. Independent code/docs/security
 reviews returned REQUEST CHANGES; the blocking findings were fixed and re-tested

@@ -432,7 +432,7 @@ npm pack --dry-run   # 打包检查（本机需 npm_config_cache=$PWD/.npm-cache
 ## 仓库与发布
 
 - 源码：<https://github.com/Antigen-1/dsh-data-curation>
-- 当前版本 0.28.0（未发布候选；新增配置化 mount、read-once 校验与
+- 当前版本 0.28.0（2026-11-29 发布；新增配置化 mount、read-once 校验与
   runtime/跨进程 sync 锁，以及默认关闭的固定 argv shell 工具）。最近一个
   annotated tag 是 `v0.26.0`；shell 边界见
   [`docs/SHELL-TOOLS.md`](docs/SHELL-TOOLS.md)。
